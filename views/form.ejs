@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= book ? 'Edit' : 'Add' %> Book | My Book Library</title>
+    <link rel="stylesheet" href="/styles/main.css">
+    <link rel="stylesheet" href="/styles/form.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header-simple">
+        <div class="container">
+            <a href="/" class="back-link">← Back to Library</a>
+            <h1 class="page-title">
+                <%= book ? '✏️ Edit Book' : '➕ Add New Book' %>
+            </h1>
+        </div>
+    </header>
+
+    <!-- Form Section -->
+    <main class="form-container">
+        <div class="container">
+            <div class="form-wrapper">
+                <form action="<%= book ? '/edit/' + book.id : '/add' %>" method="POST" enctype="multipart/form-data" class="book-form">
+                    
+                    <!-- Book Title -->
+                    <div class="form-group">
+                        <label for="title" class="form-label">
+                            Book Title
+                            <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="title" 
+                            name="title" 
+                            class="form-input"
+                            placeholder="e.g., Atomic Habits"
+                            value="<%= book ? book.title : '' %>"
+                            required
+                        >
+                        <small class="form-hint">Enter the full title of the book</small>
+                    </div>
+
+                    <!-- Author -->
+                    <div class="form-group">
+                        <label for="author" class="form-label">
+                            Author
+                            <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="author" 
+                            name="author" 
+                            class="form-input"
+                            placeholder="e.g., James Clear"
+                            value="<%= book ? book.author : '' %>"
+                            required
+                        >
+                        <small class="form-hint">Who wrote this book?</small>
+                    </div>
+
+                    <!-- Book Cover Upload -->
+                    <div class="form-group">
+                        <label for="cover_image" class="form-label">
+                            Book Cover Image
+                        </label>
+                        
+                        <!-- Show current cover if editing -->
+                        <% if (book && book.cover_image) { %>
+                            <div class="current-cover-preview">
+                                <img src="/uploads/<%= book.cover_image %>" alt="Current cover">
+                                <p class="preview-label">Current Cover</p>
+                            </div>
+                        <% } %>
+                        
+                        <div class="file-upload-wrapper">
+                            <label for="cover_image" class="file-upload-label">
+                                <span class="upload-icon">📸</span>
+                                <span class="upload-text">Choose book cover image</span>
+                                <span class="file-name" id="fileName">No file chosen</span>
+                            </label>
+                            <input 
+                                type="file" 
+                                id="cover_image" 
+                                name="cover_image" 
+                                class="file-input"
+                                accept="image/*"
+                            >
+                        </div>
+                        <small class="form-hint">
+                            📷 Upload a photo of your book cover (JPG, PNG, WEBP). 
+                            Take a picture with your phone or download from Amazon/Goodreads.
+                        </small>
+                    </div>
+
+                    <!-- Rating -->
+                    <div class="form-group">
+                        <label for="rating" class="form-label">
+                            Rating
+                            <span class="required">*</span>
+                        </label>
+                        <div class="rating-input-group">
+                            <div class="star-rating" id="starRating">
+                                <% for(let i = 1; i <= 5; i++) { %>
+                                    <span class="star-input" data-rating="<%= i %>">★</span>
+                                <% } %>
+                            </div>
+                            <input 
+                                type="number" 
+                                id="rating" 
+                                name="rating" 
+                                class="rating-number-input"
+                                min="1" 
+                                max="5" 
+                                value="<%= book ? book.rating : 3 %>"
+                                required
+                            >
+                        </div>
+                        <small class="form-hint">How much did you enjoy this book? (1-5 stars)</small>
+                    </div>
+
+                    <!-- Date Read -->
+                    <div class="form-group">
+                        <label for="date_read" class="form-label">
+                            Date Finished Reading
+                        </label>
+                        <input 
+                            type="date" 
+                            id="date_read" 
+                            name="date_read" 
+                            class="form-input"
+                            value="<%= book && book.date_read ? new Date(book.date_read).toISOString().split('T')[0] : '' %>"
+                        >
+                        <small class="form-hint">When did you finish reading this book?</small>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="form-group">
+                        <label for="notes" class="form-label">
+                            My Notes & Takeaways
+                        </label>
+                        <textarea 
+                            id="notes" 
+                            name="notes" 
+                            class="form-textarea"
+                            rows="10"
+                            placeholder="What did you learn from this book?&#10;&#10;Key takeaways:&#10;- ...&#10;- ...&#10;&#10;Memorable quotes:&#10;- ...&#10;&#10;How this book changed my thinking:&#10;..."
+                        ><%= book ? book.notes : '' %></textarea>
+                        <small class="form-hint">
+                            💡 Write down key insights, quotes, and ideas that resonated with you
+                        </small>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <a href="/" class="btn-secondary">Cancel</a>
+                        <button type="submit" class="btn-primary">
+                            <%= book ? '💾 Save Changes' : '✨ Add Book' %>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- JavaScript for Star Rating & File Upload -->
+    <script>
+        // Star rating functionality
+        const starRating = document.getElementById('starRating');
+        const ratingInput = document.getElementById('rating');
+        const stars = starRating.querySelectorAll('.star-input');
+
+        // Set initial rating display
+        updateStarDisplay(parseInt(ratingInput.value));
+
+        // Click handler for stars
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                ratingInput.value = rating;
+                updateStarDisplay(rating);
+            });
+
+            // Hover effect
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                updateStarDisplay(rating);
+            });
+        });
+
+        // Reset to actual value on mouse leave
+        starRating.addEventListener('mouseleave', function() {
+            updateStarDisplay(parseInt(ratingInput.value));
+        });
+
+        // Update when number input changes
+        ratingInput.addEventListener('change', function() {
+            updateStarDisplay(parseInt(this.value));
+        });
+
+        function updateStarDisplay(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // File upload - show selected file name
+        const fileInput = document.getElementById('cover_image');
+        const fileNameDisplay = document.getElementById('fileName');
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                fileNameDisplay.textContent = this.files[0].name;
+                fileNameDisplay.style.color = '#2563eb';
+            } else {
+                fileNameDisplay.textContent = 'No file chosen';
+                fileNameDisplay.style.color = '#9ca3af';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Book Library</title>
+    <link rel="stylesheet" href="/styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">
+                    <span class="logo-icon">📚</span>
+                    My Book Notes
+                </h1>
+                <p class="tagline">A collection of books that shaped my thinking</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+        <div class="container">
+            <div class="controls-content">
+                <div class="sort-controls">
+                    <span class="sort-label">Sort by:</span>
+                    <div class="sort-buttons">
+                        <a href="/?sort=rating" class="sort-btn <%= sortBy === 'rating' ? 'active' : '' %>">
+                            ⭐ Rating
+                        </a>
+                        <a href="/?sort=recency" class="sort-btn <%= sortBy === 'recency' ? 'active' : '' %>">
+                            📅 Recent
+                        </a>
+                        <a href="/?sort=title" class="sort-btn <%= sortBy === 'title' ? 'active' : '' %>">
+                            🔤 Title
+                        </a>
+                    </div>
+                </div>
+                <a href="/new" class="add-book-btn">
+                    <span class="btn-icon">+</span>
+                    Add Book
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="container">
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number"><%= books.length %></span>
+                    <span class="stat-label">Books Read</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number"><%= books.filter(b => b.rating >= 4).length %></span>
+                    <span class="stat-label">Highly Rated</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number"><%= new Date().getFullYear() %></span>
+                    <span class="stat-label">Current Year</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Books Grid -->
+    <main class="main-content">
+        <div class="container">
+            <% if (books.length === 0) { %>
+                <div class="empty-state">
+                    <div class="empty-icon">📖</div>
+                    <h2>No books yet</h2>
+                    <p>Start building your library by adding your first book!</p>
+                    <a href="/new" class="empty-action-btn">Add Your First Book</a>
+                </div>
+            <% } else { %>
+                <div class="books-grid">
+                    <% books.forEach(book => { %>
+                        <article class="book-card">
+                            <div class="book-cover">
+                                <% if (book.cover_image) { %>
+                                    <img src="/uploads/<%= book.cover_image %>" 
+                                        alt="<%= book.title %> cover">
+                                <% } else { %>
+                                    <div class="cover-placeholder">
+                                        <span class="placeholder-icon">📕</span>
+                                    </div>
+                                <% } %>
+                                <div class="book-overlay">
+                                    <a href="/edit/<%= book.id %>" class="overlay-btn">✏️ Edit</a>
+                                    <form action="/delete/<%= book.id %>" method="POST" style="display: inline;">
+                                        <button type="submit" class="overlay-btn delete-btn" onclick="return confirm('Delete this book?')">
+                                            🗑️ Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            
+                            <div class="book-content">
+                                <div class="book-header">
+                                    <h2 class="book-title"><%= book.title %></h2>
+                                    <p class="book-author">by <%= book.author %></p>
+                                </div>
+
+                                <div class="book-rating">
+                                    <% for(let i = 1; i <= 5; i++) { %>
+                                        <span class="star <%= i <= book.rating ? 'filled' : '' %>">★</span>
+                                    <% } %>
+                                    <span class="rating-number"><%= book.rating %>/5</span>
+                                </div>
+
+                                <% if (book.date_read) { %>
+                                    <div class="book-date">
+                                        Read on <%= new Date(book.date_read).toLocaleDateString('en-US', { 
+                                            year: 'numeric', 
+                                            month: 'long', 
+                                            day: 'numeric' 
+                                        }) %>
+                                    </div>
+                                <% } %>
+
+                                <% if (book.notes) { %>
+                                    <div class="book-notes">
+                                        <h3 class="notes-title">My Notes</h3>
+                                        <p class="notes-text"><%= book.notes.substring(0, 200) %><%= book.notes.length > 200 ? '...' : '' %></p>
+                                    </div>
+                                <% } %>
+
+                                <a href="/book/<%= book.id %>" class="read-more-btn">
+                                    Read Full Notes →
+                                </a>
+                            </div>
+                        </article>
+                    <% }); %>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Built with 📚 and ☕ | <%= new Date().getFullYear() %></p>
+        </div>
+    </footer>
+</body>
+</html>

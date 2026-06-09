@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= book.title %> | My Book Library</title>
+    <link rel="stylesheet" href="/styles/main.css">
+    <link rel="stylesheet" href="/styles/detail.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="detail-header">
+        <div class="container">
+            <a href="/" class="back-link">← Back to Library</a>
+        </div>
+    </header>
+
+    <!-- Book Detail Section -->
+    <main class="detail-container">
+        <div class="container">
+            <div class="book-detail-card">
+                
+                <!-- Book Cover Section -->
+                <div class="detail-cover-section">
+                    <div class="detail-cover">
+                        <% if (book.cover_image) { %>
+                            <img src="/uploads/<%= book.cover_image %>" 
+                                alt="<%= book.title %> cover">
+                        <% } else { %>
+                            <div class="detail-cover-placeholder">
+                                <span class="placeholder-icon">📕</span>
+                            </div>
+                        <% } %>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="detail-actions">
+                        <a href="/edit/<%= book.id %>" class="action-btn edit-btn">
+                            ✏️ Edit Book
+                        </a>
+                        <form action="/delete/<%= book.id %>" method="POST">
+                            <button type="submit" class="action-btn delete-btn" onclick="return confirm('Are you sure you want to delete this book?')">
+                                🗑️ Delete Book
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Book Info Section -->
+                <div class="detail-info-section">
+                    <!-- Title & Author -->
+                    <div class="detail-header-content">
+                        <h1 class="detail-title"><%= book.title %></h1>
+                        <p class="detail-author">by <%= book.author %></p>
+                    </div>
+
+                    <!-- Rating -->
+                    <div class="detail-rating">
+                        <div class="rating-stars">
+                            <% for(let i = 1; i <= 5; i++) { %>
+                                <span class="star <%= i <= book.rating ? 'filled' : '' %>">★</span>
+                            <% } %>
+                        </div>
+                        <span class="rating-text"><%= book.rating %> out of 5 stars</span>
+                    </div>
+
+                    <!-- Metadata -->
+                    <div class="detail-meta">
+                        <% if (book.date_read) { %>
+                            <div class="meta-item">
+                                <span class="meta-icon">📅</span>
+                                <div class="meta-content">
+                                    <span class="meta-label">Finished Reading</span>
+                                    <span class="meta-value">
+                                        <%= new Date(book.date_read).toLocaleDateString('en-US', { 
+                                            year: 'numeric', 
+                                            month: 'long', 
+                                            day: 'numeric' 
+                                        }) %>
+                                    </span>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="detail-divider"></div>
+
+                    <!-- Notes Section -->
+                    <div class="detail-notes">
+                        <h2 class="notes-header">
+                            <span class="notes-icon">📝</span>
+                            My Notes & Takeaways
+                        </h2>
+                        <% if (book.notes && book.notes.trim()) { %>
+                            <div class="notes-content">
+                                <%- book.notes.split('\n').map 
+                                (line => line.trim() ? `<p>${line}</p>` : '<br>')
+                                .join('') 
+                                %>
+                            </div>
+                        <% } else { %>
+                            <div class="notes-empty">
+                                <p>No notes added yet for this book.</p>
+                                <a href="/edit/<%= book.id %>" class="add-notes-link">
+                                    Add notes now →
+                                </a>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
